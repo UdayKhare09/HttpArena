@@ -346,20 +346,9 @@ int main() {
     const std::string keyFile = "/certs/server.key";
     bool has_certs = std::filesystem::exists(certFile) && std::filesystem::exists(keyFile);
 
-    struct rlimit rl{};
-    bool low_memlock = false;
-    if (getrlimit(RLIMIT_MEMLOCK, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY && rl.rlim_cur < 64 * 1024 * 1024) {
-        low_memlock = true;
-    }
-
     Server server;
-    if (low_memlock) {
-        server.ring_entries(256);
-        server.buffer_pool_entries(256);
-    } else {
-        server.ring_entries(2048);
-        server.buffer_pool_entries(512);
-    }
+    server.ring_entries(4096);
+    server.buffer_pool_entries(2048);
     server.tcp_nodelay(true);
     server.h2_max_concurrent_streams(2000);
     server.h2_initial_window_size(1048576);
